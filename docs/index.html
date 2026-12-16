@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PythOS - Verification-Driven Object Operating System</title>
+    <meta name="description" content="PythOS is a verification-driven x86-64 operating system with typed objects, capability-gated services, PythTIG graph-package evidence, and scoped physical hardware records.">
+    <link rel="canonical" href="https://craigcoda.github.io/pythos/">
+    <link rel="stylesheet" href="assets/site.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./">PythOS</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="architecture/">Architecture</a>
+        <a href="milestones/">Milestones</a>
+        <a href="evidence/">Evidence</a>
+        <a href="status/">Status</a>
+        <a href="about/">About</a>
+        <a href="https://github.com/craigCODA/pythos">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-inner">
+          <p class="kicker">Current checked-in boundary: Phase 13 -> Phase 13.5</p>
+          <h1>PythOS</h1>
+          <p>
+            A from-scratch, verification-driven x86-64 operating system that boots
+            through UEFI, runs a capability-controlled ring-3 object shell, and
+            persists typed/versioned objects across verified storage backends.
+            Current <code>main</code> records the Phase 12 object-locator
+            decision and resolver, Phase 13 local package lifecycle, the accepted
+            PythTIG Phase 7 cutover/cross-target line, and an opt-in physical wake
+            diagnostic verified on the target laptop.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="status/">Read current status</a>
+            <a class="button secondary" href="evidence/#physical-wake">See physical wake evidence</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="physical-wake">
+        <div class="content split">
+          <div>
+            <p class="kicker">2026-08-26 physical acceptance</p>
+            <h2>Built-In Keyboard Reaches WAKE ACCEPTED</h2>
+            <p class="lede">
+              A physical boot on the target laptop reached the PythOS wake
+              diagnostic, accepted input from the built-in keyboard, decoded the
+              exact <code>wake</code> plus Enter sequence, and displayed
+              <code>accepted</code> on the framebuffer.
+            </p>
+            <div class="evidence-stats" aria-label="Physical wake acceptance summary">
+              <span><strong>boot</strong> physical laptop</span>
+              <span><strong>input</strong> built-in keyboard</span>
+              <span><strong>command</strong> wake + Enter</span>
+              <span><strong>result</strong> accepted</span>
+            </div>
+            <p class="fact"><strong>Observed raw Set-1 bytes</strong> <code>11 91 1E 9E 25 A5 12 92 1C</code></p>
+            <p class="boundary-note">
+              This proves the post-firmware keyboard byte path and wake recognizer
+              on this physical machine. It does not claim generic PC input, USB HID,
+              trackpad support, interrupt-driven keyboard input, or a general login/shell surface.
+            </p>
+            <div class="actions">
+              <a class="button primary" href="evidence/#physical-wake">Open evidence record</a>
+              <a class="button" href="decisions/0074-physical-wake-diagnostic.md">Read ADR 0074</a>
+            </div>
+          </div>
+          <figure>
+            <img class="evidence-img" src="evidence/2026-08-26-physical-wake-accepted.jpg" alt="PythOS physical wake diagnostic showing wake input, raw keyboard bytes, and accepted result on the target laptop">
+            <figcaption class="caption">Physical target: <code>wake</code> + Enter accepted from the built-in keyboard.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="content split">
+          <div>
+            <h2>Current Repository State</h2>
+            <p class="lede">
+              Milestone 1.5 and Phases 2 through 10 are complete through
+              <code>PYTHOS:CORE:PHASE_10_COMPLETE</code>. Phase 11 findings are
+              recorded through ADR 0046. PythTIG Phase 1 through Phase 7 are
+              merged to <code>main</code>. Phase 12 is complete through ADR
+              0069, ADR 0070, ADR 0072, and
+              <code>PYTHOS:CORE:PHASE_12_COMPLETE</code>. Phase 13 is complete
+              through ADR 0073 and <code>PYTHOS:CORE:PHASE_13_COMPLETE</code>.
+            </p>
+            <div class="fact-list">
+              <p class="fact"><strong>Kernel path</strong> UEFI loader to PythCore native executive to ring-3 shell and object persistence.</p>
+              <p class="fact"><strong>Graph path</strong> ADR 0064/0065/0068 PythTIG packages, verifier, runtime, compiler, Task Steward, native backend, and cutover evidence.</p>
+              <p class="fact"><strong>Locator path</strong> ADR 0069 chooses capability-scoped object locators rather than POSIX paths; ADR 0070 and ADR 0072 record resolver and adversarial evidence.</p>
+              <p class="fact"><strong>Physical evidence</strong> O2 Micro <code>1217:8620</code> terminal capture: <span class="mark">count 00000139</span> = 313 decimal markers, <span class="mark">drop 00000000</span>, <span class="mark">crc 176F4C6E</span>.</p>
+            </div>
+          </div>
+          <figure>
+            <img class="evidence-img" src="evidence/2026-08-02-evidence-terminal-page-5.jpg" alt="PythOS physical evidence terminal final page showing Phase 10 and milestone completion">
+            <figcaption class="caption">Final evidence-terminal gallery page from the physical O2 Micro 1217:8620 target.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="content">
+          <div class="section-head">
+            <p class="kicker">Evidence terminal</p>
+            <h2>Five Pages, 313 Markers, Zero Drops</h2>
+          </div>
+          <p class="lede">
+            The terminal status formatter renders count, drop, and CRC as
+            eight-digit hexadecimal fields. The captured physical Phase 10 path
+            therefore contains 313 ordered markers, not 139: <code>00000139</code>
+            hex equals 313 decimal. Two separate physical boots produced the same
+            count, zero-drop state, and CRC <code>176F4C6E</code>. The physical
+            marker stream differs from QEMU only where truthful hardware discovery,
+            audio fallback, and pre-existing persistent-storage state select
+            different marker branches; the reconstructed physical stream recomputes
+            to the displayed count and CRC.
+          </p>
+          <p class="boundary-note">
+            These markers are acceptance evidence for the captured milestone
+            path. They are not a claim that every named subsystem is
+            production-complete, portable, interrupt-driven, or broadly supported
+            across hardware. CRC-32 repeatability is strong reproducibility evidence,
+            not a collision-proof identity proof.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="evidence/#evidence-terminal">Open gallery</a>
+            <a class="button" href="evidence/2026-08-08-physical-evidence-terminal.md">Read physical validation record</a>
+            <a class="button" href="status/">Read claim boundary</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="band dark">
+        <div class="content">
+          <h2>Evidence Map</h2>
+          <div class="grid">
+            <article class="tile">
+              <h3>Physical Wake</h3>
+              <p>The target laptop reaches the opt-in wake diagnostic, receives built-in keyboard bytes, and accepts <code>wake</code> + Enter.</p>
+              <p><a href="evidence/#physical-wake">Open physical wake evidence</a></p>
+            </article>
+            <article class="tile">
+              <h3>Current Boundary</h3>
+              <p>Phase 15's opening read-only PCI network-identity slice is accepted in QEMU and physically observed on the Lenovo <code>81VS</code>. Wi-Fi operation, controller ownership, general-purpose networking, and later phases remain gated.</p>
+              <p><a href="evidence/#phase-15-network-identity">Open Phase 15 network-identity evidence</a></p>
+              <p><a href="status/">Open status page</a></p>
+            </article>
+            <article class="tile">
+              <h3>Milestone Record</h3>
+              <p>The stable milestone page records hardware identity, exact markers, physical artifacts, QEMU acceptance commands, and scope boundary.</p>
+              <p><a href="milestones/2026-08-01-physical-emmc-phase10/">Open milestone page</a></p>
+            </article>
+            <article class="tile">
+              <h3>PythTIG Acceptance</h3>
+              <p>The PythTIG docs record the accepted graph-package, verifier, runtime, compiler, native backend, Task Steward, and cross-target gates.</p>
+              <p><a href="pyth-tig/ACCEPTANCE.md">Open acceptance record</a></p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="content">
+        <span>PythOS public milestone site</span>
+        <a href="https://github.com/craigCODA/pythos">github.com/craigCODA/pythos</a>
+      </div>
+    </footer>
+  </body>
+</html>

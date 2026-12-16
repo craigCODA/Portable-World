@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = [
+    "boot",
+    "core",
+    "shared",
+    "tools/pyth-codegen-x86_64",
+    "tools/pyth-tig-tool",
+    "tools/pythc",
+    "user/pyth-runtime",
+    "user/session-runtime",
+    "user/shell",
+    "user/probes/session-input",
+    "user/probes/network-port",
+    "user/probes/link-layer",
+    "user/probes/arp",
+    "user/probes/ipv4",
+    "user/probes/icmp",
+    "user/probes/udp",
+    "user/probes/tcp",
+    "user/probes/dns",
+    "user/probes/socket",
+    "user/probes/vault-pulse",
+    "user/probes/world-session",
+    "user/probes/graph-window",
+    "user/probes/native-terminal",
+]
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+publish = false
+rust-version = "1.93.1"

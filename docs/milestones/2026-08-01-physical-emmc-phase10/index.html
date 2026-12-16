@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PythOS Runs Persistent Object Storage Through Physical SDHCI/eMMC Hardware</title>
+    <meta name="description" content="PythOS Phase 10 physical SDHCI/eMMC evidence on an O2 Micro 1217:8620 laptop target, with QEMU backing, artifacts, and scope boundary.">
+    <link rel="canonical" href="https://craigcoda.github.io/pythos/milestones/2026-08-01-physical-emmc-phase10/">
+    <link rel="stylesheet" href="../../assets/site.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../../">PythOS</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../../architecture/">Architecture</a>
+        <a href="../" aria-current="page">Milestones</a>
+        <a href="../../evidence/">Evidence</a>
+        <a href="../../status/">Status</a>
+        <a href="../../about/">About</a>
+        <a href="https://github.com/craigCODA/pythos">GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <section class="band">
+        <div class="content narrow">
+          <p class="kicker">2026-08-01 / physical terminal validated 2026-08-08</p>
+          <h1>PythOS Runs Persistent Object Storage Through Physical SDHCI/eMMC Hardware</h1>
+          <p class="lede">
+            The Phase 10 storage backend panel was reached across two cold-boot
+            runs on a disposable O2 Micro <code>1217:8620</code> laptop target.
+            A later physical evidence-terminal run exposed the full five-page
+            Milestone 1 marker stream on the same target. This page records the
+            public claim, the evidence, and what remains outside the claim.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/craigCODA/pythos/releases/tag/milestone-1-physical-storage">Release assets</a>
+            <a class="button" href="../2026-08-01-physical-emmc-phase10.md">Source record</a>
+            <a class="button" href="../../evidence/2026-08-08-physical-evidence-terminal.md">2026-08-08 validation record</a>
+          </div>
+        </div>
+      </section>
+      <section class="band">
+        <div class="content split">
+          <div>
+            <h2>Observed Panel</h2>
+            <pre><code>PythOS
+sdhci emmc backend
+phase10 ok
+disk writes
+capacity 000000000747C000</code></pre>
+            <p>
+              The panel is rendered only after the verify-storage path reaches
+              <code>PYTHOS:CORE:PHASE_10_COMPLETE</code>. QEMU remains the
+              automated oracle through COM1 serial and host-image checks; the
+              physical laptop currently has no serial capture path.
+            </p>
+          </div>
+          <figure>
+            <img class="evidence-img" src="../../evidence/2026-08-01-physical-sdhci-emmc-backend-boot2.jpg" alt="Second physical PythOS SDHCI eMMC backend acceptance frame">
+            <figcaption class="caption">Second-run committed frame from the physical acceptance video.</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="band">
+        <div class="content">
+          <div class="section-head">
+            <p class="kicker">2026-08-08 follow-up evidence</p>
+            <h2>Physical Evidence Terminal</h2>
+          </div>
+          <p class="lede">
+            Five readable physical terminal pages report
+            <code>count 00000139</code>, <code>drop 00000000</code>, and
+            <code>crc 176F4C6E</code>. The count field is hexadecimal, so
+            <code>0x139</code> equals <strong>313 decimal markers</strong>. The
+            evidence-terminal implementation, Cargo feature, and QEMU harness
+            are present on <code>main</code>.
+          </p>
+          <p class="lede">
+            Two separate physical boots reproduced the same count, zero-drop
+            state, and CRC. The reconstructed physical stream, including the
+            observed hardware-specific audio path and existing-storage path,
+            contains 313 markers and recomputes to CRC <code>176F4C6E</code>.
+          </p>
+          <p class="boundary-note">
+            The physical stream is not required to be textually identical to the
+            QEMU stream: hardware discovery and persistent state can truthfully
+            select different marker branches. CRC-32 repeatability is strong
+            reproducibility evidence, not collision-proof identity proof.
+          </p>
+          <div class="gallery compact">
+            <figure class="tile">
+              <img class="evidence-img" src="../../evidence/2026-08-02-evidence-terminal-page-1.jpg" alt="PythOS evidence terminal page 1 of 5">
+              <figcaption class="caption">Page 1/5 - loader, kernel, controllers, scheduler, shell.</figcaption>
+            </figure>
+            <figure class="tile">
+              <img class="evidence-img" src="../../evidence/2026-08-02-evidence-terminal-page-3.jpg" alt="PythOS evidence terminal page 3 of 5">
+              <figcaption class="caption">Page 3/5 - storage authorization, journal, recovery, objects.</figcaption>
+            </figure>
+            <figure class="tile">
+              <img class="evidence-img" src="../../evidence/2026-08-02-evidence-terminal-page-5.jpg" alt="PythOS evidence terminal page 5 of 5">
+              <figcaption class="caption">Page 5/5 - Phase 10, SDHCI/eMMC acceptance, milestone complete.</figcaption>
+            </figure>
+          </div>
+          <p><a href="../../evidence/#evidence-terminal">Open the evidence-terminal gallery</a>, <a href="../../evidence/2026-08-08-physical-evidence-terminal.md">read the physical validation record</a>, or <a href="../../decisions/0063-physical-evidence-terminal.md">read ADR 0063</a>.</p>
+        </div>
+      </section>
+      <section class="band dark">
+        <div class="content">
+          <h2>Hardware and Repository</h2>
+          <div class="grid">
+            <article class="tile">
+              <h3>Target</h3>
+              <p>O2 Micro SDHCI/eMMC, vendor/device <code>1217:8620</code>, BDF <code>01:00.0</code>, class/subclass/pi <code>08/05/01</code>.</p>
+            </article>
+            <article class="tile">
+              <h3>Evidence terminal</h3>
+              <p><code>main</code> carries the implementation and <code>scripts/test-evidence-terminal.py</code> QEMU acceptance harness.</p>
+            </article>
+            <article class="tile">
+              <h3>ADRs</h3>
+              <p><a href="../../decisions/0062-polling-sdhci-emmc-block-backend.md">ADR 0062</a> and <a href="../../decisions/0063-physical-evidence-terminal.md">ADR 0063</a>.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="band">
+        <div class="content">
+          <h2>QEMU Backing</h2>
+          <p class="lede">
+            Automated acceptance remains rooted in COM1 serial ordering and host
+            checks. The evidence-terminal harness additionally validates the
+            framebuffer terminal structure and rejects dropped transcripts.
+          </p>
+          <pre><code>cargo fmt --check
+cargo clippy -p pythos-core --target x86_64-unknown-none --features verify -- -D warnings
+cargo test -p pythos-core
+python scripts\test-sdhci-emmc-block-device.py
+python scripts\test-object-shell.py --backend sdhci-emmc
+python scripts\test-boot.py --slice milestone-1
+python scripts\test-evidence-terminal.py</code></pre>
+        </div>
+      </section>
+      <section class="band">
+        <div class="content">
+          <h2>Not Claimed</h2>
+          <div class="grid">
+            <article class="tile">
+              <h3>Storage scope</h3>
+              <p>No generic SDHCI/eMMC compatibility, DMA/ADMA, interrupts, hotplug, partitions, or filesystems are claimed.</p>
+            </article>
+            <article class="tile">
+              <h3>Hardware scope</h3>
+              <p>No safe-write claim is made for machines other than the confirmed disposable O2 Micro <code>1217:8620</code> target.</p>
+            </article>
+            <article class="tile">
+              <h3>Input scope</h3>
+              <p>The physical evidence covers framebuffer output and the evidence terminal, not physical interactive object-shell input.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="content">
+        <a href="../../">PythOS</a>
+        <a href="https://github.com/craigCODA/pythos">GitHub</a>
+      </div>
+    </footer>
+  </body>
+</html>

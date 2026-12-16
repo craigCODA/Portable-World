@@ -1,0 +1,95 @@
+# Phase 5 Shell Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Complete Phase 5 so Phase 6 is the next roadmap step.
+
+**Architecture:** Add one focused module per Phase 5 slice. Extend `scripts/test-boot.py` and `tests/boot_core_handoff.py` with a new marker slice before implementation, prove the red failure, implement the smallest passing code, run unit tests plus the active QEMU slice, then commit.
+
+**Tech Stack:** Rust `no_std` PythCore modules, Rust host unit tests, Python QEMU marker harness, UEFI loader file loading for `FONT.PSF`.
+
+## Global Constraints
+
+Serial output is the oracle. A compile is not a boot proof.
+
+Phase 5 markers must appear after `PYTHOS:CORE:ASYNC_EVENTS_READY` and before `PYTHOS:CORE:FRAMEBUFFER_READY`.
+
+Every ABI change gets an ADR.
+
+No audio, storage, networking, AI, ring-3, SMP, Open Surface, Patch, or broad Python compatibility.
+
+---
+
+### Task 1: Input Drivers
+
+**Files:** `core/src/input_drivers.rs`, `core/src/main.rs`, `scripts/test-boot.py`, `tests/boot_core_handoff.py`, docs.
+
+- [x] Add `keyboard-driver` marker tests and verify they fail.
+- [x] Implement fixed keyboard and mouse event decoding behind capability checks.
+- [x] Emit `PYTHOS:CORE:INPUT:KEYBOARD`, `PYTHOS:CORE:INPUT:MOUSE`, and `PYTHOS:CORE:INPUT_DRIVERS_READY`.
+- [x] Run `cargo test -p pythos-core` and `python scripts\test-boot.py --slice keyboard-driver`.
+- [x] Commit.
+
+### Task 2: Input Event Service
+
+**Files:** `core/src/input_events.rs`, `core/src/main.rs`, marker tests, docs.
+
+- [x] Add `input-event-service` marker tests and verify they fail.
+- [x] Normalize raw keyboard/mouse events into typed input events and require subscriber capability.
+- [x] Emit `PYTHOS:CORE:INPUT:EVENT` and `PYTHOS:CORE:INPUT_EVENT_SERVICE_READY`.
+- [x] Verify and commit.
+
+### Task 3: Software Renderer
+
+**Files:** `core/src/software_renderer.rs`, `core/src/main.rs`, marker tests, docs.
+
+- [x] Add `software-renderer` marker tests and verify they fail.
+- [x] Implement clipped fill-rect and textless pixel-buffer primitives.
+- [x] Emit `PYTHOS:CORE:RENDER:RECT` and `PYTHOS:CORE:SOFTWARE_RENDERER_READY`.
+- [x] Verify and commit.
+
+### Task 4: Font System
+
+**Files:** `shared/src/boot_protocol.rs`, `boot/src/font.rs`, `boot/src/main.rs`, `boot/src/boot_info.rs`, `core/src/font_system.rs`, VM mapping files, build scripts, marker tests, docs.
+
+- [x] Add `font-system` marker tests and verify they fail.
+- [x] Load `/PYTHOS/FONT.PSF`, pass it via boot info, map it after `VM_READY`, and parse PSF metadata.
+- [x] Emit `PYTHOS:CORE:FONT:PSF_LOADED` and `PYTHOS:CORE:FONT_SYSTEM_READY`.
+- [x] Verify and commit.
+
+### Task 5: Compositor, Surfaces, Clipping
+
+**Files:** `core/src/shell_objects.rs`, `core/src/compositor.rs`, marker tests, docs.
+
+- [x] Add `compositor` marker tests and verify they fail.
+- [x] Implement typed objects, presentation bindings, surface composition, and clipping proof.
+- [x] Emit `PYTHOS:CORE:COMPOSITOR:SURFACE`, `PYTHOS:CORE:COMPOSITOR:CLIP`, and `PYTHOS:CORE:COMPOSITOR_READY`.
+- [x] Verify and commit.
+
+### Task 6: Pointer, Focus, Movable Windows
+
+**Files:** `core/src/window_interaction.rs`, marker tests, docs.
+
+- [x] Add `window-interaction` marker tests and verify they fail.
+- [x] Implement pointer cursor state, focus selection, and movement preserving object ids.
+- [x] Emit `PYTHOS:CORE:POINTER_CURSOR_READY`, `PYTHOS:CORE:WINDOW_FOCUS_READY`, and `PYTHOS:CORE:MOVABLE_WINDOWS_READY`.
+- [x] Verify and commit.
+
+### Task 7: Widgets
+
+**Files:** `core/src/widgets.rs`, marker tests, docs.
+
+- [x] Add `widgets` marker tests and verify they fail.
+- [x] Implement fixed button activation and text-field input editing over typed widget objects.
+- [x] Emit `PYTHOS:CORE:WIDGET:BUTTON`, `PYTHOS:CORE:WIDGET:TEXT_FIELD`, and `PYTHOS:CORE:WIDGETS_READY`.
+- [x] Verify and commit.
+
+### Task 8: First Applications And Phase Boundary
+
+**Files:** `core/src/shell_apps.rs`, `core/src/framebuffer.rs`, `core/src/main.rs`, marker tests, docs.
+
+- [x] Add `phase-5-complete` marker tests and verify they fail.
+- [x] Register application launcher, service monitor, Python console, and settings panel as fixed capability-scoped services with typed windows.
+- [x] Render the shell screen through the compositor path.
+- [x] Emit `PYTHOS:CORE:APP:LAUNCHER`, `PYTHOS:CORE:APP:SERVICE_MONITOR`, `PYTHOS:CORE:APP:PYTHON_CONSOLE`, `PYTHOS:CORE:APP:SETTINGS_PANEL`, and `PYTHOS:CORE:PHASE_5_COMPLETE`.
+- [x] Run full ESP/ISO verification, update handover docs, commit, push, and stop at the Phase 5 -> Phase 6 boundary.

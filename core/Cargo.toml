@@ -1,0 +1,198 @@
+[package]
+name = "pythos-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["normal-session"]
+pyth-tig-default = []
+legacy-shell = []
+normal-session = []
+pyth-tig-session-manager-fault-test = []
+# `verify` reproduces the boot-acceptance behavior: run the full proof sequence
+# and exit via QEMU isa-debug-exit. Without it (the default), a normal boot
+# enters a persistent event loop instead of exiting (ADR 0049).
+verify = []
+# Opt-in only: the probe remains unavailable in default and phase13 builds.
+session-input-bridge-probe = ["verify"]
+# Opt-in only: launch the bounded native NetworkPort consumer through the
+# capability bootstrap ABI. Default and normal-session boots receive no port.
+network-port-probe = ["verify"]
+# Opt-in only: launch the bounded native link-layer consumer through the
+# existing NetworkPort capability bootstrap ABI.
+link-layer-probe = ["verify"]
+# Opt-in only: launch the finite native ARP consumer through the existing
+# NetworkPort capability bootstrap ABI.
+arp-probe = ["verify"]
+# Opt-in only: launch the finite native IPv4 consumer through the existing
+# NetworkPort capability bootstrap ABI.
+ipv4-probe = ["verify"]
+# Opt-in only: launch the finite native ICMP Echo consumer through the existing
+# NetworkPort capability bootstrap ABI.
+icmp-probe = ["verify"]
+# Opt-in only: launch the finite native UDP datagram consumer through the
+# existing NetworkPort capability bootstrap ABI.
+udp-probe = ["verify"]
+# Opt-in only: launch the finite native TCP stream consumer through the
+# existing NetworkPort capability bootstrap ABI.
+tcp-probe = ["verify"]
+# Opt-in only: launch the finite native DNS query consumer through the
+# existing NetworkPort capability bootstrap ABI.
+dns-probe = ["verify"]
+# Opt-in granted finite capability-gated socket proof above NetworkPort/TCP.
+socket-api-probe = ["verify"]
+# Opt-in denied companion case: valid bootstrap, no NetworkPort authority.
+socket-api-denied-probe = ["verify"]
+# Opt-in finite TLS 1.3 secure-transport proof above the private socket path.
+secure-transport-probe = ["verify", "socket-api-probe"]
+# Opt-in tamper-only secure-transport proof; inherits the granted secure/socket path.
+secure-transport-tamper-probe = ["secure-transport-probe"]
+# Opt-in denied companion case for the secure-transport proof.
+secure-transport-denied-probe = ["verify", "socket-api-denied-probe"]
+# Opt-in only: compose one retained Slice 2 runtime and return through a
+# bounded breakpoint into the already validated kernel root.
+session-runtime-probe = ["verify"]
+session-viewing-probe = ["session-runtime-probe"]
+evidence-terminal = ["verify"]
+# Opt-in legacy virtio-net TX/RX diagnostic. It attaches no non-boot virtio
+# data disk; the boot ESP remains snapshot-backed IDE media. The default
+# normal-session boot path is unchanged.
+virtio-net-probe = ["verify"]
+# `network-hardware-probe` is a dedicated no-write PCI identity diagnostic.
+# It does not share the storage probe's device-control path and then halts.
+network-hardware-probe = []
+# `network-hardware-bar-probe` records only the selected controller's PCI BAR
+# configuration metadata, then halts without mapping or operating the device.
+network-hardware-bar-probe = []
+# `network-hardware-register-probe` maps one already-enabled memory BAR and
+# reads one fixed status register; it never enables or operates the device.
+network-hardware-register-probe = []
+# `network-hardware-register-enable-probe` temporarily sets only PCI Memory
+# Space Enable, reads one fixed status register, and restores the command word.
+network-hardware-register-enable-probe = []
+# `network-hardware-capability-probe` snapshots the selected controller's
+# read-only PCI capability-list metadata without mapping or operating it.
+network-hardware-capability-probe = []
+# `hardware-probe` builds a no-write real-hardware diagnostic image. It scans
+# PCI config space for storage-controller identity and then halts.
+hardware-probe = []
+# `usb-xhci-probe` builds a no-write USB-controller diagnostic image. It scans
+# PCI config space for USB controllers, reads xHCI header registers only, and
+# then halts.
+usb-xhci-probe = []
+# `usb-xhci-port-probe` extends the xHCI diagnostic with read-only extended
+# capability and port-status register snapshots. It still does not reset the
+# controller, allocate rings, enumerate devices, parse HID, or touch storage.
+usb-xhci-port-probe = ["usb-xhci-probe"]
+# `usb-xhci-swap-probe` renders a post-boot USB swap prompt, then polls the
+# read-only xHCI port-status snapshot for a bounded hotplug change. It still
+# does not reset the controller, claim ownership, enumerate USB, parse HID, or
+# touch storage.
+usb-xhci-swap-probe = ["usb-xhci-port-probe"]
+# `usb-xhci-command-probe` is the first write/DMA xHCI driver diagnostic. It
+# depends on the swap probe's connected-port evidence, then initializes the
+# controller command/event rings and proves a bounded Enable Slot completion.
+# It still does not address a USB device, configure endpoints, parse HID, move
+# a cursor, enable USB interrupts, or touch storage.
+usb-xhci-command-probe = ["usb-xhci-swap-probe"]
+# `usb-xhci-address-probe` extends the command-ring diagnostic by constructing
+# xHCI input/output contexts and issuing one Address Device command for the
+# selected hotplugged root-port device. It still does not parse descriptors,
+# configure non-control endpoints, parse HID, move a cursor, or touch storage.
+usb-xhci-address-probe = ["usb-xhci-command-probe"]
+# `usb-xhci-descriptor-probe` extends the address diagnostic with one EP0
+# GET_DESCRIPTOR(Device) control transfer. It still does not configure
+# non-control endpoints, parse HID reports, move a cursor, or touch storage.
+usb-xhci-descriptor-probe = ["usb-xhci-address-probe"]
+# `usb-xhci-configuration-probe` adds bounded EP0 reads for the standard
+# configuration, interface, and interrupt-IN endpoint descriptors. It does not
+# set a configuration, configure endpoints, parse HID reports, poll input,
+# move a cursor, enable USB interrupts, or touch storage.
+usb-xhci-configuration-probe = ["usb-xhci-descriptor-probe"]
+# `usb-xhci-endpoint-configuration-probe` builds the discovered interrupt-IN
+# endpoint context, requires Configure Endpoint success, then sends the USB
+# SET_CONFIGURATION request. It does not queue or poll an interrupt transfer,
+# parse HID reports, move a cursor, enable USB interrupts, or touch storage.
+usb-xhci-endpoint-configuration-probe = ["usb-xhci-configuration-probe"]
+# `usb-xhci-interrupt-transfer-probe` queues exactly one Normal TRB on the
+# configured interrupt-IN endpoint and captures one raw report. It does not
+# decode HID semantics, move a cursor, recur, enable USB interrupts, or touch
+# storage.
+usb-xhci-interrupt-transfer-probe = ["usb-xhci-endpoint-configuration-probe"]
+# `usb-xhci-boot-mouse-decode-probe` interprets the standard three-byte USB
+# boot-mouse prefix from the one captured report and retains an optional fourth
+# byte as raw auxiliary evidence. It still queues only one report, does not move
+# a cursor, does not recur, and does not touch storage.
+usb-xhci-boot-mouse-decode-probe = ["usb-xhci-interrupt-transfer-probe"]
+# Sixteen single-in-flight boot-mouse reports prove one transfer-ring wrap and
+# aggregate state only. No cursor, wheel semantics, IRQ input, or storage.
+usb-xhci-boot-mouse-recurring-probe = ["usb-xhci-boot-mouse-decode-probe"]
+# `hardware-probe-emmc-write` is an explicit destructive test image. It depends
+# on `hardware-probe` and writes one fixed sacrificial eMMC sector.
+hardware-probe-emmc-write = ["hardware-probe"]
+# `sdhci-emmc-backend` is an opt-in polling PIO production backend. It is not
+# enabled by default and does not alter the probe gates.
+sdhci-emmc-backend = []
+# Acceptance-only one-shot PythTIG launch control. Normal production builds do
+# not compile sector-96 test selection or prepare graph runtime address spaces.
+pythtig-phase2-test = []
+# Acceptance-only Phase 13 package-format check. This validates INIT.PAK
+# package-source records and package artifact parsing without installing,
+# launching, or mutating package/object state.
+phase13-package-test = []
+# Opt-in physical keyboard bring-up diagnostic. This inserts a keyboard-only
+# wake gate into the verify boot after the Phase 6 cinematic frame; it is not
+# enabled by default and is not a general input-service implementation.
+physical-wake-diagnostic = []
+# Opt-in physical input event diagnostic. This samples keyboard bytes after the
+# Phase 6 cinematic frame, normalizes a fixed key set, and reports events; it is
+# not enabled by default and is not shell keyboard control.
+physical-input-event-diagnostic = []
+# Opt-in Viewing-input probe. It depends on recurring normalized boot-mouse
+# evidence and does not alter the default production boot path.
+viewing-input-probe = ["usb-xhci-boot-mouse-recurring-probe"]
+# Opt-in normal-boot physical keyboard console ingress. PythCore keeps i8042
+# port access in kernel mode and exposes only bounded console bytes through the
+# existing object-shell console syscall.
+physical-keyboard-console = []
+# Opt-in normal boot framebuffer breadcrumbs for serial-less physical hardware
+# diagnosis. This does not change default boot behavior.
+normal-boot-diagnostic = []
+# ADR 0110 opt-in recovery proof on an exclusively owned disposable Virtio image.
+vault-pulse-probe = ["pythos-shared/vault-pulse-proof"]
+vault-pulse-view = ["vault-pulse-probe"]
+# ADR 0120 boot-selected vault work on an already provisioned NVMe partition.
+kai-vault-boot = ["world-session-nvme-target", "pythos-shared/vault-pulse-proof"]
+# ADR 0114 native editable world on an isolated Virtio image.
+world-session-probe = ["pythos-shared/world-session-proof"]
+# Local PC trial. Keep the editable session in memory for this boot only.
+portable-world = ["world-session-probe", "native-usb-keyboard", "pythos-shared/diagnostic-uart"]
+# ADR 0115 native world checkpoints in a marked QEMU NVMe GPT partition.
+world-session-nvme = ["world-session-probe"]
+# ADR 0118 live graph-authored window on the emulated NVMe fixture.
+world-session-graph-window = ["world-session-nvme", "pythos-shared/graph-window-proof"]
+# ADR 0116 builds the same native world for one locally identified NVMe target.
+world-session-nvme-target = ["world-session-nvme"]
+# First-boot preparation of a blank, identity-bound native world store.
+world-session-nvme-initialize = ["world-session-nvme-target"]
+# Native keyboard input for the identity-bound world.
+world-session-nvme-usb = ["world-session-nvme-target", "native-usb-keyboard"]
+native-usb-keyboard = []
+# ADR 0122 terminal proof on the selected USB keyboard and GOP display.
+native-terminal = ["native-usb-keyboard", "pythos-shared/native-terminal-proof"]
+native-terminal-qemu = ["native-terminal"]
+# ADR 0112 polling read of one disposable NVMe namespace in QEMU.
+nvme-read-probe = []
+
+[dependencies]
+pythos-shared = { path = "../shared", features = ["pyth-tig"] }
+
+[dev-dependencies]
+pythos-shared = { path = "../shared", features = ["pyth-tig-test-support"] }
+
+[[bin]]
+name = "pythcore"
+path = "src/main.rs"
